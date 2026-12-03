@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Foody</title>
+    <meta
+      name="description"
+      content="Videojuego 3D de acción con cámara isométrica en un campo de fútbol: esquiva obstáculos y recolecta alimentos para abrir la puerta."
+    />
+    <meta property="og:title" content="Foody" />
+    <meta
+      property="og:description"
+      content="Videojuego 3D de acción con cámara isométrica en un campo de fútbol: esquiva obstáculos y recolecta alimentos para abrir la puerta."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="lienzo-juego" aria-label="Escenario 3D del juego Foody"></div>
+
+    <header class="hud-superior" aria-label="Estado de la partida">
+      <div class="hud-bloque hud-identidad">
+        <h1 class="juego-titulo">Foody</h1>
+        <div class="vida-contenedor">
+          <div class="vida-cabecera">
+            <span class="vida-etiqueta">Salud</span>
+            <span id="hud-vida-texto" class="vida-valor">100 / 100</span>
+          </div>
+          <div class="vida-pista" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hud-vida-barra-wrap">
+            <div id="hud-vida-barra" class="vida-relleno"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bloque hud-objetivos" aria-label="Alimentos y bebidas recolectados">
+        <div class="recurso" id="rec-agua">
+          <img src="assets/agua.svg" alt="Agua" class="recurso-icono" />
+          <span class="recurso-nombre">Agua</span>
+          <span class="recurso-cuenta" id="cnt-agua">0/2</span>
+        </div>
+        <div class="recurso" id="rec-pollo">
+          <img src="assets/pollo.svg" alt="Pollo" class="recurso-icono" />
+          <span class="recurso-nombre">Pollo</span>
+          <span class="recurso-cuenta" id="cnt-pollo">0/1</span>
+        </div>
+        <div class="recurso" id="rec-refresco">
+          <img src="assets/refresco.svg" alt="Refresco" class="recurso-icono" />
+          <span class="recurso-nombre">Refresco</span>
+          <span class="recurso-cuenta" id="cnt-refresco">0/1</span>
+        </div>
+        <div class="recurso" id="rec-mana">
+          <img src="assets/mana.svg" alt="Manas" class="recurso-icono" />
+          <span class="recurso-nombre">Manas</span>
+          <span class="recurso-cuenta" id="cnt-mana">0/2</span>
+        </div>
+        <div class="recurso" id="rec-pan">
+          <img src="assets/pan.svg" alt="Pan" class="recurso-icono" />
+          <span class="recurso-nombre">Pan</span>
+          <span class="recurso-cuenta" id="cnt-pan">0/1</span>
+        </div>
+      </div>
+
+      <div class="hud-bloque hud-acciones">
+        <span id="hud-puerta" class="estado-puerta">Puerta cerrada</span>
+        <button type="button" id="btn-sonido" class="btn-secundario">Sonido</button>
+      </div>
+    </header>
+
+    <div id="aviso-evento" class="aviso-evento oculto" aria-live="polite"></div>
+
+    <footer class="hud-controles">
+      <span>WASD o Flechas: Mover</span>
+      <span aria-hidden="true">·</span>
+      <span>Esquiva chocolate y yogur (-10 vida)</span>
+      <span aria-hidden="true">·</span>
+      <span>Recoge todo y llega a la puerta</span>
+    </footer>
+
+    <div id="pantalla-fin" class="pantalla-fin oculto" role="dialog" aria-modal="true" aria-labelledby="fin-titulo">
+      <div class="tarjeta-fin">
+        <h2 id="fin-titulo" class="fin-titulo"></h2>
+        <p id="fin-subtitulo" class="fin-subtitulo"></p>
+        <button type="button" id="btn-reintentar" class="btn-primario">Reintentar</button>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

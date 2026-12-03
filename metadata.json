@@ -1,0 +1,6 @@
+{
+  "name": "Foody",
+  "description": "Videojuego 3D de acción con cámara isométrica en un campo de fútbol: esquiva obstáculos, vence esqueletos y recolecta alimentos para abrir la puerta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
