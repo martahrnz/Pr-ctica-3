@@ -60,8 +60,9 @@ export const CONFIG = {
   },
 
   REFRESCOS: {
-    CURA: 50,
-    PENALIZACION: 30,
+    CURA_NORMAL: 10,
+    CURA_BAJA: 50,
+    PENALIZACION_BASE_EXCESO: 10,
     UMBRAL_VIDA: 30,
     RADIO: 0.54,
     ALTURA_INICIAL: 13.5,

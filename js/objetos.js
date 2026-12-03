@@ -236,6 +236,7 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
     },
     refrescoCurado: false,
     excesosAlimentos: 0,
+    excesosRefresco: 0,
     puertaDesbloqueada: false,
     temporizadorCaida: 0.9,
   };
@@ -652,22 +653,26 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
         if (dist <= jugador.radio + r.radio + 0.18) {
           r.usado = true;
           r.grupo.visible = false;
-          estado.recolectados.refresco = Math.min(
-            CONFIG.OBJETIVO.refresco,
-            estado.recolectados.refresco + 1,
-          );
+          const yaCumplido = estado.recolectados.refresco >= CONFIG.OBJETIVO.refresco;
+          estado.recolectados.refresco += 1;
 
-          if (
-            !estado.refrescoCurado &&
-            jugador.vida > 0 &&
-            jugador.vida < CONFIG.REFRESCOS.UMBRAL_VIDA
-          ) {
-            estado.refrescoCurado = true;
-            jugador.curar(CONFIG.REFRESCOS.CURA);
-            if (onEvento) onEvento('refresco_cura');
+          if (!yaCumplido) {
+            if (jugador.vida > 0 && jugador.vida < CONFIG.REFRESCOS.UMBRAL_VIDA) {
+              estado.refrescoCurado = true;
+              jugador.curar(CONFIG.REFRESCOS.CURA_BAJA);
+              if (onEvento) onEvento('refresco_cura', CONFIG.REFRESCOS.CURA_BAJA);
+            } else if (jugador.vida < jugador.vidaMax) {
+              jugador.curar(CONFIG.REFRESCOS.CURA_NORMAL);
+              if (onEvento) onEvento('refresco_cura', CONFIG.REFRESCOS.CURA_NORMAL);
+            } else {
+              audio.reproducirRecoger();
+            }
           } else {
-            jugador.recibirDano(CONFIG.REFRESCOS.PENALIZACION);
-            if (onEvento) onEvento('refresco_penalizacion');
+            estado.excesosRefresco += 1;
+            const penalizacion =
+              estado.excesosRefresco * CONFIG.REFRESCOS.PENALIZACION_BASE_EXCESO;
+            jugador.recibirDano(penalizacion);
+            if (onEvento) onEvento('refresco_penalizacion', penalizacion);
           }
 
           if (!estado.puertaDesbloqueada && tieneTodoElObjetivo()) {
@@ -687,6 +692,7 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
     estado.recolectados.pan = 0;
     estado.refrescoCurado = false;
     estado.excesosAlimentos = 0;
+    estado.excesosRefresco = 0;
     estado.puertaDesbloqueada = false;
     estado.temporizadorCaida = 0.9;
     limpiarPeligros();
