@@ -15,9 +15,15 @@ let estadoJuego = 'jugando'; // 'jugando' | 'victoria' | 'derrota'
 
 const interfaz = crearInterfaz(reiniciarPartida);
 
-const objetos = crearGestorObjetos(escena.scene, escena.texSombra, (evento) => {
+const objetos = crearGestorObjetos(escena.scene, escena.texSombra, (evento, dato) => {
   if (evento === 'refresco_cura') {
-    interfaz.mostrarAviso('+50 de vida por refresco');
+    interfaz.mostrarAviso('+50 de salud por refresco');
+  } else if (evento === 'refresco_penalizacion') {
+    interfaz.mostrarAviso('-30 de salud (solo 1 refresco con menos de 30 de energía)');
+  } else if (evento === 'alimento_cura') {
+    interfaz.mostrarAviso('+10 de salud por alimento');
+  } else if (evento === 'alimento_exceso') {
+    interfaz.mostrarAviso(`-${dato} de salud (exceso de alimento pedido)`);
   } else if (evento === 'puerta_abierta') {
     interfaz.mostrarAviso('¡Puerta abierta! Dirígete a la salida.');
   }

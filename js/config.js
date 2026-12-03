@@ -27,6 +27,7 @@ export const CONFIG = {
 
   JUGADOR: {
     VIDA_MAX: 100,
+    VIDA_INICIAL: 50,
     VELOCIDAD: 8.2,
     RADIO: 0.58,
     POS_INICIAL: { x: 0, z: 12 },
@@ -36,23 +37,41 @@ export const CONFIG = {
     agua: 2,
     pollo: 1,
     refresco: 1,
-    mana: 2,
     pan: 1,
   },
 
   RECOLECTABLES: {
     RADIO_COLISION: 0.52,
     MARGEN_CONTACTO: 0.28,
-    REFRESCO_CURA: 50,
-    REFRESCO_UMBRAL_VIDA: 30,
+    CURA_ALIMENTO: 10,
+    PENALIZACION_BASE_EXCESO: 10,
     POSICIONES: [
       { tipo: 'agua', x: -9.5, z: 9.5 },
       { tipo: 'agua', x: 8.5, z: -12.5 },
+      { tipo: 'agua', x: -10.0, z: 2.0 },
+      { tipo: 'agua', x: 9.5, z: -4.5 },
       { tipo: 'pollo', x: -8.5, z: -9.5 },
-      { tipo: 'refresco', x: 0, z: 0 },
-      { tipo: 'mana', x: -4.5, z: -1.5 },
-      { tipo: 'mana', x: 9.5, z: 8.5 },
+      { tipo: 'pollo', x: -3.5, z: -12.5 },
+      { tipo: 'pollo', x: 8.5, z: 10.5 },
       { tipo: 'pan', x: 5.5, z: -7.5 },
+      { tipo: 'pan', x: -1.5, z: 7.5 },
+      { tipo: 'pan', x: 10.0, z: 1.5 },
+    ],
+  },
+
+  REFRESCOS: {
+    CURA: 50,
+    PENALIZACION: 30,
+    UMBRAL_VIDA: 30,
+    RADIO: 0.54,
+    ALTURA_INICIAL: 13.5,
+    VELOCIDAD_CAIDA: 7.5,
+    RETARDO_INICIAL: 1.0,
+    INTERVALO_CAIDA: 2.8,
+    POSICIONES: [
+      { x: 0, z: 3.5 },
+      { x: -4.5, z: -2.0 },
+      { x: 5.5, z: -1.0 },
     ],
   },
 
@@ -66,6 +85,22 @@ export const CONFIG = {
     VIDA_EN_SUELO: 3.2,
     RADIO: 0.56,
     COOLDOWN_TOQUE: 0.75,
+  },
+
+  HAMBURGUESAS: {
+    DANO: 10,
+    RADIO: 0.56,
+    ALTURA_INICIAL: 13.5,
+    VELOCIDAD_CAIDA: 8.0,
+    RETARDO_INICIAL: 1.4,
+    INTERVALO_CAIDA: 3.2,
+    POSICIONES: [
+      { x: -6.2, z: 5.5 },
+      { x: 6.4, z: 4.5 },
+      { x: -3.2, z: -4.5 },
+      { x: 4.2, z: -10.5 },
+      { x: -9.0, z: -1.5 },
+    ],
   },
 
   PELOTAS: {

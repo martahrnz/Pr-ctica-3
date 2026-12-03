@@ -26,10 +26,6 @@ export function crearInterfaz(onReintentar) {
       texto: document.getElementById('cnt-refresco'),
       caja: document.getElementById('rec-refresco'),
     },
-    mana: {
-      texto: document.getElementById('cnt-mana'),
-      caja: document.getElementById('rec-mana'),
-    },
     pan: {
       texto: document.getElementById('cnt-pan'),
       caja: document.getElementById('rec-pan'),
@@ -70,7 +66,7 @@ export function crearInterfaz(onReintentar) {
     vidaBarra.style.width = `${pct}%`;
     vidaBarraWrap.setAttribute('aria-valuenow', String(vidaActual));
 
-    if (vidaActual < CONFIG.RECOLECTABLES.REFRESCO_UMBRAL_VIDA) {
+    if (vidaActual < CONFIG.REFRESCOS.UMBRAL_VIDA) {
       vidaBarra.style.backgroundColor = '#ef4444';
     } else if (vidaActual < 60) {
       vidaBarra.style.backgroundColor = '#f59e0b';

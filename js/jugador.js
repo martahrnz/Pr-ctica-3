@@ -153,7 +153,7 @@ export function crearJugador(scene, texSombra) {
   const jugador = {
     grupo,
     cuerpo,
-    vida: CONFIG.JUGADOR.VIDA_MAX,
+    vida: CONFIG.JUGADOR.VIDA_INICIAL,
     vidaMax: CONFIG.JUGADOR.VIDA_MAX,
     radio: CONFIG.JUGADOR.RADIO,
     pos: new THREE.Vector3(CONFIG.JUGADOR.POS_INICIAL.x, 0, CONFIG.JUGADOR.POS_INICIAL.z),
@@ -161,7 +161,7 @@ export function crearJugador(scene, texSombra) {
     flashDano: 0,
 
     reiniciar() {
-      this.vida = CONFIG.JUGADOR.VIDA_MAX;
+      this.vida = CONFIG.JUGADOR.VIDA_INICIAL;
       this.pos.set(CONFIG.JUGADOR.POS_INICIAL.x, 0, CONFIG.JUGADOR.POS_INICIAL.z);
       this.grupo.position.copy(this.pos);
       this.cuerpo.rotation.y = Math.PI;

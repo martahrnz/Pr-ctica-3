@@ -82,40 +82,6 @@ function crearModeloRefresco() {
   return grupo;
 }
 
-function crearModeloMana() {
-  const grupo = new THREE.Group();
-  const matCristal = new THREE.MeshStandardMaterial({
-    color: 0x818cf8,
-    roughness: 0.15,
-    metalness: 0.15,
-    transparent: true,
-    opacity: 0.85,
-  });
-  const matLiquido = new THREE.MeshStandardMaterial({
-    color: 0x22d3ee,
-    emissive: 0x06b6d4,
-    emissiveIntensity: 0.65,
-    roughness: 0.25,
-  });
-  const matCorcho = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.85 });
-
-  const base = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 12), matCristal);
-  base.position.y = 0.28;
-  base.castShadow = true;
-
-  const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), matLiquido);
-  nucleo.position.y = 0.25;
-
-  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.22, 10), matCristal);
-  cuello.position.y = 0.58;
-
-  const corcho = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.12, 10), matCorcho);
-  corcho.position.y = 0.72;
-
-  grupo.add(base, nucleo, cuello, corcho);
-  return grupo;
-}
-
 function crearModeloPan() {
   const grupo = new THREE.Group();
   const matCorteza = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.78 });
@@ -183,6 +149,57 @@ function crearModeloYogur() {
   return grupo;
 }
 
+function crearModeloHamburguesa() {
+  const grupo = new THREE.Group();
+  const matPan = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.68 });
+  const matCarne = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.75 });
+  const matQueso = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
+  const matLechuga = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.65 });
+  const matTomate = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
+  const matSesamo = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 });
+
+  const panInferior = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.12, 16), matPan);
+  panInferior.position.y = 0.08;
+  panInferior.castShadow = true;
+
+  const carne = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 16), matCarne);
+  carne.position.y = 0.2;
+  carne.castShadow = true;
+
+  const queso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.54), matQueso);
+  queso.position.y = 0.27;
+  queso.rotation.y = Math.PI / 5;
+
+  const lechuga = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.33, 0.06, 12), matLechuga);
+  lechuga.position.y = 0.32;
+
+  const tomate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 14), matTomate);
+  tomate.position.y = 0.36;
+
+  const panSuperior = new THREE.Mesh(
+    new THREE.SphereGeometry(0.33, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    matPan,
+  );
+  panSuperior.scale.y = 0.68;
+  panSuperior.position.y = 0.38;
+  panSuperior.castShadow = true;
+
+  const semillas = [
+    [0.08, 0.58, 0.08],
+    [-0.1, 0.57, 0.06],
+    [0.02, 0.59, -0.1],
+    [-0.08, 0.56, -0.08],
+  ];
+  for (const [sx, sy, sz] of semillas) {
+    const sem = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), matSesamo);
+    sem.position.set(sx, sy, sz);
+    grupo.add(sem);
+  }
+
+  grupo.add(panInferior, carne, queso, lechuga, tomate, panSuperior);
+  return grupo;
+}
+
 function crearMallaPorTipo(tipo) {
   switch (tipo) {
     case 'agua':
@@ -191,14 +208,14 @@ function crearMallaPorTipo(tipo) {
       return crearModeloPollo();
     case 'refresco':
       return crearModeloRefresco();
-    case 'mana':
-      return crearModeloMana();
     case 'pan':
       return crearModeloPan();
     case 'chocolate':
       return crearModeloChocolate();
     case 'yogur':
       return crearModeloYogur();
+    case 'hamburguesa':
+      return crearModeloHamburguesa();
     default:
       return crearModeloPan();
   }
@@ -207,16 +224,18 @@ function crearMallaPorTipo(tipo) {
 export function crearGestorObjetos(scene, texSombra, onEvento) {
   const recolectables = [];
   const peligros = [];
+  const hamburguesas = [];
+  const refrescos = [];
 
   const estado = {
     recolectados: {
       agua: 0,
       pollo: 0,
       refresco: 0,
-      mana: 0,
       pan: 0,
     },
     refrescoCurado: false,
+    excesosAlimentos: 0,
     puertaDesbloqueada: false,
     temporizadorCaida: 0.9,
   };
@@ -260,6 +279,116 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
       scene.remove(p.grupo);
     }
     peligros.length = 0;
+  }
+
+  function crearHamburguesas() {
+    for (const h of hamburguesas) {
+      scene.remove(h.grupo);
+    }
+    hamburguesas.length = 0;
+
+    CONFIG.HAMBURGUESAS.POSICIONES.forEach((def, idx) => {
+      const grupo = new THREE.Group();
+      grupo.position.set(def.x, 0, def.z);
+      grupo.visible = false;
+
+      const anilloAviso = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.56, 20),
+        new THREE.MeshBasicMaterial({
+          color: 0xdc2626,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      anilloAviso.rotation.x = -Math.PI / 2;
+      anilloAviso.position.y = 0.03;
+
+      const sombra = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.15, 1.15),
+        new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, opacity: 0.2 }),
+      );
+      sombra.rotation.x = -Math.PI / 2;
+      sombra.position.y = 0.025;
+
+      const modelo = crearModeloHamburguesa();
+      modelo.position.y = CONFIG.HAMBURGUESAS.ALTURA_INICIAL;
+
+      grupo.add(anilloAviso, sombra, modelo);
+      scene.add(grupo);
+
+      const retardo =
+        CONFIG.HAMBURGUESAS.RETARDO_INICIAL + idx * CONFIG.HAMBURGUESAS.INTERVALO_CAIDA;
+
+      hamburguesas.push({
+        x: def.x,
+        z: def.z,
+        y: CONFIG.HAMBURGUESAS.ALTURA_INICIAL,
+        retardo,
+        radio: CONFIG.HAMBURGUESAS.RADIO,
+        usada: false,
+        grupo,
+        modelo,
+        anilloAviso,
+        sombra,
+      });
+    });
+  }
+
+  function crearRefrescos() {
+    for (const r of refrescos) {
+      scene.remove(r.grupo);
+    }
+    refrescos.length = 0;
+
+    CONFIG.REFRESCOS.POSICIONES.forEach((def, idx) => {
+      const grupo = new THREE.Group();
+      grupo.position.set(def.x, 0, def.z);
+      grupo.visible = false;
+
+      const anilloAviso = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.54, 20),
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      anilloAviso.rotation.x = -Math.PI / 2;
+      anilloAviso.position.y = 0.03;
+
+      const sombra = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.1, 1.1),
+        new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, opacity: 0.2 }),
+      );
+      sombra.rotation.x = -Math.PI / 2;
+      sombra.position.y = 0.025;
+
+      const modelo = crearModeloRefresco();
+      modelo.position.y = CONFIG.REFRESCOS.ALTURA_INICIAL;
+
+      grupo.add(anilloAviso, sombra, modelo);
+      scene.add(grupo);
+
+      const retardo =
+        CONFIG.REFRESCOS.RETARDO_INICIAL + idx * CONFIG.REFRESCOS.INTERVALO_CAIDA;
+
+      refrescos.push({
+        x: def.x,
+        z: def.z,
+        y: CONFIG.REFRESCOS.ALTURA_INICIAL,
+        retardo,
+        radio: CONFIG.REFRESCOS.RADIO,
+        usado: false,
+        grupo,
+        modelo,
+        anilloAviso,
+        sombra,
+      });
+    });
   }
 
   function generarPeligro(jugadorPos) {
@@ -340,21 +469,6 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
     return true;
   }
 
-  function verificarCuracionRefresco(jugador) {
-    if (
-      estado.recolectados.refresco >= 1 &&
-      !estado.refrescoCurado &&
-      jugador.vida > 0 &&
-      jugador.vida < CONFIG.RECOLECTABLES.REFRESCO_UMBRAL_VIDA
-    ) {
-      estado.refrescoCurado = true;
-      jugador.curar(CONFIG.RECOLECTABLES.REFRESCO_CURA);
-      if (onEvento) {
-        onEvento('refresco_cura');
-      }
-    }
-  }
-
   function resolverColisionesSolidarias(pos, radioJugador) {
     for (const item of recolectables) {
       if (item.recogido) continue;
@@ -364,6 +478,18 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
     for (const peligro of peligros) {
       if (peligro.y <= 1.65) {
         resolverColisionCirculo(pos, radioJugador, peligro.x, peligro.z, peligro.radio);
+      }
+    }
+
+    for (const h of hamburguesas) {
+      if (!h.usada && h.retardo <= 0 && h.y <= 1.65) {
+        resolverColisionCirculo(pos, radioJugador, h.x, h.z, h.radio);
+      }
+    }
+
+    for (const r of refrescos) {
+      if (!r.usado && r.retardo <= 0 && r.y <= 1.65) {
+        resolverColisionCirculo(pos, radioJugador, r.x, r.z, r.radio);
       }
     }
   }
@@ -382,11 +508,23 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
       if (dist <= umbralContacto) {
         item.recogido = true;
         item.grupo.visible = false;
+        const requerido = CONFIG.OBJETIVO[item.tipo] || 0;
+        const yaCumplido = estado.recolectados[item.tipo] >= requerido;
         estado.recolectados[item.tipo] += 1;
-        audio.reproducirRecoger();
 
-        if (item.tipo === 'refresco') {
-          verificarCuracionRefresco(jugador);
+        if (!yaCumplido) {
+          if (jugador.vida < jugador.vidaMax) {
+            jugador.curar(CONFIG.RECOLECTABLES.CURA_ALIMENTO);
+            if (onEvento) onEvento('alimento_cura', item.tipo);
+          } else {
+            audio.reproducirRecoger();
+          }
+        } else {
+          estado.excesosAlimentos += 1;
+          const penalizacion =
+            estado.excesosAlimentos * CONFIG.RECOLECTABLES.PENALIZACION_BASE_EXCESO;
+          jugador.recibirDano(penalizacion);
+          if (onEvento) onEvento('alimento_exceso', penalizacion);
         }
 
         if (!estado.puertaDesbloqueada && tieneTodoElObjetivo()) {
@@ -396,9 +534,6 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
         }
       }
     }
-
-    // Verificar curación de refresco si ya se recogió y la vida bajó de 30
-    verificarCuracionRefresco(jugador);
 
     // Generar chocolates y yogures cayendo del cielo
     estado.temporizadorCaida -= dt;
@@ -442,19 +577,122 @@ export function crearGestorObjetos(scene, texSombra, onEvento) {
         }
       }
     }
+
+    // Actualizar las 5 hamburguesas que caen y restan 10 de vida una sola vez
+    for (const h of hamburguesas) {
+      if (h.usada) continue;
+
+      if (h.retardo > 0) {
+        h.retardo = Math.max(0, h.retardo - dt);
+        if (h.retardo <= 0) {
+          h.grupo.visible = true;
+        }
+        continue;
+      }
+
+      if (!h.grupo.visible) {
+        h.grupo.visible = true;
+      }
+
+      if (h.y > 0) {
+        h.y = Math.max(0, h.y - CONFIG.HAMBURGUESAS.VELOCIDAD_CAIDA * dt);
+        h.modelo.position.y = h.y;
+        h.modelo.rotation.y += dt * 2.4;
+
+        const progreso = 1 - h.y / CONFIG.HAMBURGUESAS.ALTURA_INICIAL;
+        h.sombra.material.opacity = 0.2 + progreso * 0.35;
+        h.anilloAviso.scale.setScalar(0.65 + progreso * 0.45);
+      } else {
+        h.anilloAviso.visible = false;
+      }
+
+      if (h.y <= 1.85) {
+        const dist = Math.hypot(jugador.pos.x - h.x, jugador.pos.z - h.z);
+        if (dist <= jugador.radio + h.radio + 0.16) {
+          h.usada = true;
+          h.grupo.visible = false;
+          jugador.recibirDano(CONFIG.HAMBURGUESAS.DANO);
+          if (onEvento) onEvento('hamburguesa_golpe');
+        }
+      }
+    }
+
+    // Actualizar los 3 refrescos que caen: +50 una vez si vida < 30; si no, -30
+    for (const r of refrescos) {
+      if (r.usado) continue;
+
+      if (r.retardo > 0) {
+        r.retardo = Math.max(0, r.retardo - dt);
+        if (r.retardo <= 0) {
+          r.grupo.visible = true;
+        }
+        continue;
+      }
+
+      if (!r.grupo.visible) {
+        r.grupo.visible = true;
+      }
+
+      if (r.y > 0) {
+        r.y = Math.max(0, r.y - CONFIG.REFRESCOS.VELOCIDAD_CAIDA * dt);
+        r.modelo.position.y = r.y;
+        r.modelo.rotation.y += dt * 2.2;
+
+        const progreso = 1 - r.y / CONFIG.REFRESCOS.ALTURA_INICIAL;
+        r.sombra.material.opacity = 0.2 + progreso * 0.35;
+        r.anilloAviso.scale.setScalar(0.65 + progreso * 0.45);
+      } else {
+        r.anilloAviso.visible = false;
+        r.modelo.rotation.y = tiempoTotal * 1.6;
+        r.modelo.position.y = 0.05 + Math.sin(tiempoTotal * 3) * 0.05;
+      }
+
+      if (r.y <= 1.85) {
+        const dist = Math.hypot(jugador.pos.x - r.x, jugador.pos.z - r.z);
+        if (dist <= jugador.radio + r.radio + 0.18) {
+          r.usado = true;
+          r.grupo.visible = false;
+          estado.recolectados.refresco = Math.min(
+            CONFIG.OBJETIVO.refresco,
+            estado.recolectados.refresco + 1,
+          );
+
+          if (
+            !estado.refrescoCurado &&
+            jugador.vida > 0 &&
+            jugador.vida < CONFIG.REFRESCOS.UMBRAL_VIDA
+          ) {
+            estado.refrescoCurado = true;
+            jugador.curar(CONFIG.REFRESCOS.CURA);
+            if (onEvento) onEvento('refresco_cura');
+          } else {
+            jugador.recibirDano(CONFIG.REFRESCOS.PENALIZACION);
+            if (onEvento) onEvento('refresco_penalizacion');
+          }
+
+          if (!estado.puertaDesbloqueada && tieneTodoElObjetivo()) {
+            estado.puertaDesbloqueada = true;
+            audio.reproducirPuertaAbierta();
+            if (onEvento) onEvento('puerta_abierta');
+          }
+        }
+      }
+    }
   }
 
   function reiniciar() {
     estado.recolectados.agua = 0;
     estado.recolectados.pollo = 0;
     estado.recolectados.refresco = 0;
-    estado.recolectados.mana = 0;
     estado.recolectados.pan = 0;
     estado.refrescoCurado = false;
+    estado.excesosAlimentos = 0;
     estado.puertaDesbloqueada = false;
     estado.temporizadorCaida = 0.9;
     limpiarPeligros();
     crearRecolectables();
+    crearHamburguesas();
+    crearRefrescos();
   }
 
   reiniciar();
